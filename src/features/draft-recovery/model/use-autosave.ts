@@ -5,7 +5,7 @@ import { DraftConflict } from '../../../shared/lib/draft-store';
 
 export function useAutosave(draft: Draft, enabled: boolean, initial: Draft | null = null) {
   const expected = useRef<Draft | null | 'recovery'>(enabled ? initial : 'recovery');
-  const [status, setStatus] = useState('Сохранение…');
+  const [status, setStatus] = useState({ draft, message: 'Сохранение…' });
   const queue = useRef(Promise.resolve());
   const latest = useRef(draft);
   const saved = useRef<Draft | null>(initial ? draft : null);
@@ -25,6 +25,7 @@ export function useAutosave(draft: Draft, enabled: boolean, initial: Draft | nul
       if (!enabled) return;
       const current = snapshot ?? latest.current;
       const savedRevision = revision.current;
+      const editedDraft = latest.current;
       queue.current = queue.current
         .catch(() => {})
         .then(async () => {
@@ -35,15 +36,17 @@ export function useAutosave(draft: Draft, enabled: boolean, initial: Draft | nul
         () => {
           saved.current = current;
           if (mounted.current && savedRevision === revision.current)
-            setStatus('Черновик на устройстве');
+            setStatus({ draft: editedDraft, message: 'Черновик на устройстве' });
         },
         (error) => {
           if (mounted.current && savedRevision === revision.current)
-            setStatus(
-              error instanceof DraftConflict
-                ? 'Черновик изменён в другой вкладке. Скачайте проект и перезагрузите страницу.'
-                : 'Не удалось сохранить. Скачайте проект.',
-            );
+            setStatus({
+              draft: editedDraft,
+              message:
+                error instanceof DraftConflict
+                  ? 'Черновик изменён в другой вкладке. Скачайте проект и перезагрузите страницу.'
+                  : 'Не удалось сохранить. Скачайте проект.',
+            });
         },
       );
       return queue.current;
@@ -54,7 +57,7 @@ export function useAutosave(draft: Draft, enabled: boolean, initial: Draft | nul
     if (!enabled) return;
     revision.current++;
     const changed = draft !== saved.current;
-    setStatus(changed ? 'Сохранение…' : 'Черновик на устройстве');
+    setStatus({ draft, message: changed ? 'Сохранение…' : 'Черновик на устройстве' });
     const timer = changed ? setTimeout(() => flush(), 150) : undefined;
     const pagehide = () => {
       if (latest.current !== saved.current) void flush();
@@ -70,5 +73,5 @@ export function useAutosave(draft: Draft, enabled: boolean, initial: Draft | nul
       window.removeEventListener('pagehide', pagehide);
     };
   }, [draft, enabled, flush]);
-  return { status, flush };
+  return { status: status.draft === draft ? status.message : 'Сохранение…', flush };
 }

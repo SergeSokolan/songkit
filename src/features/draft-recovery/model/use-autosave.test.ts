@@ -82,3 +82,34 @@ describe('autosave lifecycle', () => {
     expect(vi.mocked(saveDraft).mock.calls.at(-1)?.[0].pattern.tempo).toBe(120);
   });
 });
+
+it('renders a pending status on the very first render of an edited draft until its transaction commits', async () => {
+  const edited = { ...draft, pattern: { ...draft.pattern, tempo: 123 } };
+  const observations: string[] = [];
+  let finish!: () => void;
+  vi.mocked(saveDraft).mockImplementationOnce(
+    () =>
+      new Promise<void>((resolve) => {
+        finish = resolve;
+      }),
+  );
+  const { result, rerender } = renderHook(
+    ({ value }) => {
+      const autosave = useAutosave(value, true, draft);
+      if (value === edited) observations.push(autosave.status);
+      return autosave;
+    },
+    { initialProps: { value: draft } },
+  );
+  expect(result.current.status).toBe('Черновик на устройстве');
+  rerender({ value: edited });
+  expect(observations[0]).toBe('Сохранение…');
+  await act(async () => {
+    await vi.advanceTimersByTimeAsync(150);
+  });
+  expect(result.current.status).toBe('Сохранение…');
+  await act(async () => {
+    finish();
+  });
+  expect(result.current.status).toBe('Черновик на устройстве');
+});

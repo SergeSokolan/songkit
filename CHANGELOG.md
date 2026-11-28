@@ -6,6 +6,10 @@
 
 Следующие изменения попадут сюда после публикации текущего релиза. Опубликованные разделы и теги не переписываются.
 
+## [0.12.3] — 2026-11-29
+
+Индикатор ударных показывает «Сохранение…» с первого отображения новой правки. Тест с двумя вкладками проверяет сохранение конкретного удара в IndexedDB перед переключением. Физический iPhone не проверялся.
+
 ## [0.12.2] — 2026-11-26
 
 - Исправлено сохранение черновиков ударных и гитары при использовании нескольких вкладок.
@@ -252,7 +256,7 @@
 
 Версии до 0.3.0 не размечены задним числом: отдельные отчёты сохранены как история, без выдуманных релизов.
 
-[Unreleased]: https://github.com/SergeSokolan/songkit/compare/v0.12.2...HEAD
+[Unreleased]: https://github.com/SergeSokolan/songkit/compare/v0.12.3...HEAD
 [0.4.1]: https://github.com/SergeSokolan/songkit/compare/v0.4.0...v0.4.1
 [0.4.0-rc.1]: https://github.com/SergeSokolan/songkit/compare/v0.3.0...v0.4.0-rc.1
 [0.3.0]: https://github.com/SergeSokolan/songkit/releases/tag/v0.3.0
@@ -271,3 +275,4 @@
 [0.9.1]: https://github.com/SergeSokolan/songkit/compare/v0.9.0...v0.9.1
 [0.10.0]: https://github.com/SergeSokolan/songkit/compare/v0.9.1...v0.10.0
 [0.12.2]: https://github.com/SergeSokolan/songkit/compare/v0.12.1...v0.12.2
+[0.12.3]: https://github.com/SergeSokolan/songkit/compare/v0.12.2...v0.12.3
