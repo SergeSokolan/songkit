@@ -1,8 +1,12 @@
-export type EntryView = 'editor' | 'guide' | 'welcome' | 'guitar';
+export type EntryView = 'editor' | 'guide' | 'welcome' | 'guitar' | 'piano';
 
 export function readEntryView(): EntryView | null {
   const view = new URL(window.location.href).searchParams.get('view');
-  return view === 'guitar' || view === 'editor' || view === 'guide' || view === 'welcome'
+  return view === 'piano' ||
+    view === 'guitar' ||
+    view === 'editor' ||
+    view === 'guide' ||
+    view === 'welcome'
     ? view
     : null;
 }

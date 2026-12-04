@@ -1,3 +1,4 @@
+import { Piano } from '../pages/piano';
 import { Guitar } from '../pages/guitar';
 import { StrictMode, useEffect, useRef, useState, type MouseEventHandler } from 'react';
 import { createRoot } from 'react-dom/client';
@@ -132,6 +133,16 @@ function App() {
       setExplicitView(next);
     };
 
+  const guitarLink = (
+    <a className="secondary-button" href={entryHref('guitar')} onClick={navigate('guitar')}>
+      {english ? 'Guitar' : 'Гитара'}
+    </a>
+  );
+  const pianoLink = (
+    <a className="secondary-button" href={entryHref('piano')} onClick={navigate('piano')}>
+      {english ? 'Piano' : 'Пианино'}
+    </a>
+  );
   return (
     <>
       {offlineError && (
@@ -145,15 +156,8 @@ function App() {
         <div hidden={readyView !== 'editor'} ref={readyView === 'editor' ? visiblePage : undefined}>
           <DrumEditor
             visible={readyView === 'editor'}
-            guitarLink={
-              <a
-                className="secondary-button"
-                href={entryHref('guitar')}
-                onClick={navigate('guitar')}
-              >
-                {english ? 'Guitar' : 'Гитара'}
-              </a>
-            }
+            guitarLink={guitarLink}
+            pianoLink={pianoLink}
             guideHref={entryHref('guide')}
             onGuide={navigate('guide')}
             preferences={<PreferencesControls />}
@@ -163,6 +167,14 @@ function App() {
             updateAvailable={updateAvailable}
             onUpdate={activateUpdate}
           />
+        </div>
+      )}
+      {readyView === 'piano' && (
+        <div ref={visiblePage}>
+          <a className="guitar-link" href={entryHref('editor')} onClick={navigate('editor')}>
+            {english ? 'Drums' : 'Ударные'}
+          </a>
+          <Piano />
         </div>
       )}
       {readyView === 'guitar' && (
@@ -178,13 +190,10 @@ function App() {
           <WelcomePage
             editorHref={entryHref('editor')}
             guitarLink={
-              <a
-                className="secondary-button"
-                href={entryHref('guitar')}
-                onClick={navigate('guitar')}
-              >
-                {english ? 'Guitar' : 'Гитара'}
-              </a>
+              <>
+                {guitarLink}
+                {pianoLink}
+              </>
             }
             guideHref={entryHref('guide')}
             onEditor={navigate('editor')}
