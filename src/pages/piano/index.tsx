@@ -2,7 +2,21 @@ import { useEffect, useRef, useState } from 'react';
 import { useLanguage } from '../../shared/i18n';
 import './style.css';
 
-const letters = 'AWSEDFTGYHUJK';
+// Two piano-like manuals on a physical QWERTY keyboard, in ascending pitch order.
+const bindings = 'ZSXDCVGBHNJM,L.;/Q2W3E4RT6Y7UI9O0P-[]';
+const punctuation: Record<string, string> = {
+  ',': 'Comma',
+  '.': 'Period',
+  ';': 'Semicolon',
+  '/': 'Slash',
+  '-': 'Minus',
+  '[': 'BracketLeft',
+  ']': 'BracketRight',
+};
+const codes = Array.from(
+  bindings,
+  (key) => punctuation[key] ?? (/\d/.test(key) ? 'Digit' : 'Key') + key,
+);
 const american = 'C C♯/D♭ D D♯/E♭ E F F♯/G♭ G G♯/A♭ A A♯/B♭ B'.split(' ');
 const russian = 'до до♯/ре♭ ре ре♯/ми♭ ми фа фа♯/соль♭ соль соль♯/ля♭ ля ля♯/си♭ си'.split(' ');
 const white = [0, 2, 4, 5, 7, 9, 11, 12];
@@ -75,15 +89,17 @@ export function Piano() {
       : pitch.replace('♭', '-бемоль').replace('♯', '-диез') + ' ' + octaveForms[octave];
   }
   const audio = useRef<AudioContext | null>(null);
-  const voices = useRef(new Map<string, { note: number; stop: () => void }>());
+  const voices = useRef(new Map<string, { note: number; stop?: () => void }>());
   function release(id: string) {
-    voices.current.get(id)?.stop();
+    voices.current.get(id)?.stop?.();
     voices.current.delete(id);
     setActive([...voices.current.values()].map((v) => v.note));
   }
-  function press(id: string, index: number) {
+  function press(id: string, note: number) {
     if (voices.current.has(id)) return;
-    const note = (oct + 1) * 12 + index;
+
+    voices.current.set(id, { note });
+    setActive([...voices.current.values()].map((v) => v.note));
     setLast(note);
     if (record) setNotes((old) => [...old, note]);
     try {
@@ -112,18 +128,22 @@ export function Piano() {
           osc.stop(ctx.currentTime + 0.12);
         },
       });
-      setActive([...voices.current.values()].map((v) => v.note));
     } catch {
       setAudioError(true);
     }
   }
   useEffect(() => {
     function down(e: KeyboardEvent) {
-      if (e.metaKey || e.altKey || e.ctrlKey || !e.code.startsWith('Key')) return;
-      const i = letters.indexOf(e.code.slice(3));
+      if (
+        e.target instanceof HTMLElement &&
+        e.target.closest('input,textarea,select,[contenteditable=true]')
+      )
+        return;
+      if (e.metaKey || e.altKey || e.ctrlKey) return;
+      const i = codes.indexOf(e.code);
       if (i < 0) return;
       e.preventDefault();
-      if (!e.repeat) press(e.code, i);
+      if (!e.repeat) press(e.code, oct * 12 + i);
     }
     function up(e: KeyboardEvent) {
       if (voices.current.has(e.code)) release(e.code);
@@ -148,24 +168,24 @@ export function Piano() {
   useEffect(() => {
     const playing = voices.current;
     return () => {
-      for (const voice of playing.values()) voice.stop();
+      for (const voice of playing.values()) voice.stop?.();
       playing.clear();
       void audio.current?.close();
       audio.current = null;
     };
   }, []);
   return (
-    <main className="piano">
+    <main className="piano" data-update-blocked={record || notes.length > 0 || active.length > 0}>
       <h1>{en ? 'Piano' : 'Пианино'}</h1>
       <p className="piano-desktop-help">
         {en
-          ? 'Play the keys or use the letters shown on your keyboard.'
-          : 'Играйте мышью, касанием или клавишами ПК по буквенным подсказкам.'}
+          ? 'Lower notes start at Z, higher notes at Q. The row above each plays the black keys.'
+          : 'Нижние ноты начинаются с Z, верхние — с Q. Для чёрных нот используйте клавиши на ряд выше.'}
       </p>
       <p className="piano-touch-help">
         {en
-          ? 'Touch and hold a key to play.'
-          : 'Коснитесь клавиши и удерживайте её, чтобы продлить звук.'}
+          ? 'Swipe the octave names to move along the keyboard.'
+          : 'Проведите по названиям октав, чтобы передвинуть клавиатуру.'}
       </p>
       <section className="piano-panel">
         <div className="piano-tools">
@@ -175,60 +195,81 @@ export function Piano() {
           <div>
             <button
               aria-label={en ? 'Lower octave' : 'Октавой ниже'}
-              disabled={oct <= 1}
+              disabled={oct <= 2}
               onClick={() => setOct(oct - 1)}
             >
               −
             </button>{' '}
-            <span>{en ? 'Octave ' + oct : octaveNames[oct]}</span>{' '}
+            <span>{'C' + (oct - 1) + ' – C' + (oct + 2)}</span>{' '}
             <button
               aria-label={en ? 'Higher octave' : 'Октавой выше'}
-              disabled={oct >= 7}
+              disabled={oct >= 6}
               onClick={() => setOct(oct + 1)}
             >
               +
             </button>
           </div>
         </div>
-        <div className="piano-keys">
-          {[letters.slice(0, 5), letters.slice(5)].map((group, groupIndex) => (
-            <div className="piano-key-group" key={group}>
-              {Array.from(group, (key) => {
-                const i = letters.indexOf(key),
-                  whiteCount = groupIndex === 0 ? 3 : 5;
-                const preceding = white.filter((x) => x < i).length - (groupIndex === 0 ? 0 : 3);
-                const dark = !white.includes(i),
-                  note = (oct + 1) * 12 + i;
-                return (
-                  <button
-                    key={key}
-                    className={dark ? 'black' : ''}
-                    style={dark ? { left: (preceding / whiteCount) * 100 + '%' } : undefined}
-                    aria-label={
-                      name(note, american) + ' · ' + name(note, russian) + ' (' + key + ')'
-                    }
-                    data-active={active.includes(note)}
-                    onPointerDown={(e) => {
-                      if (e.button !== 0) return;
-                      e.currentTarget.setPointerCapture(e.pointerId);
-                      press('p' + e.pointerId, i);
-                    }}
-                    onLostPointerCapture={(e) => release('p' + e.pointerId)}
-                    onClick={(e) => {
-                      if (e.detail === 0) {
-                        const id = 'click' + key;
-                        press(id, i);
-                        window.setTimeout(() => release(id), 240);
-                      }
-                    }}
-                  >
-                    <span>{spelling(i, american, flat)}</span>
-                    <kbd>{key}</kbd>
-                  </button>
-                );
-              })}
-            </div>
-          ))}
+        <div className="piano-scroll">
+          <div className="piano-range">
+            {[-1, 0, 1].map((offset) => {
+              const register = oct + offset,
+                start = (offset + 1) * 12;
+              const keys = bindings.slice(start, start + (offset === 1 ? 13 : 12));
+              const whiteCount = offset === 1 ? 8 : 7;
+              return (
+                <div className="piano-octave" key={offset}>
+                  <div className="piano-register">
+                    {en ? 'Octave ' + register : octaveNames[register]}
+                  </div>
+                  <div className="piano-keys">
+                    {Array.from(keys, (key, i) => {
+                      const note = (register + 1) * 12 + i,
+                        dark = !white.includes(i);
+                      return (
+                        <button
+                          key={key}
+                          className={dark ? 'black' : ''}
+                          style={
+                            dark
+                              ? {
+                                  left:
+                                    (white.filter((x) => x < i).length / whiteCount) * 100 + '%',
+                                  width: 64 / whiteCount + '%',
+                                }
+                              : { width: 100 / whiteCount + '%' }
+                          }
+                          aria-label={
+                            name(note, american) + ' · ' + name(note, russian) + ' (' + key + ')'
+                          }
+                          data-active={active.includes(note)}
+                          onPointerDown={(e) => {
+                            if (e.button !== 0) return;
+                            e.currentTarget.setPointerCapture(e.pointerId);
+                            press('p' + e.pointerId, note);
+                          }}
+                          onLostPointerCapture={(e) => release('p' + e.pointerId)}
+                          onClick={(e) => {
+                            if (e.detail === 0) {
+                              const id = 'click' + note;
+                              press(id, note);
+                              window.setTimeout(() => release(id), 240);
+                            }
+                          }}
+                        >
+                          <span className="piano-pitch">
+                            {spelling(i, american, flat)}
+                            {i % 12 === 0 ? Math.floor(note / 12) - 1 : ''}
+                          </span>
+                          <kbd>{key}</kbd>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              );
+            })}
+          </div>
         </div>
         <label className="piano-spelling">
           {en ? 'Black key spelling' : 'Написание чёрных клавиш'}{' '}

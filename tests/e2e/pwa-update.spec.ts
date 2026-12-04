@@ -5,7 +5,10 @@ import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { build } from 'vite';
 
-test('PWA updates after an explicit choice and preserves the draft', async ({ context, page }) => {
+test('PWA applies desktop and mobile updates and preserves the draft', async ({
+  context,
+  page,
+}) => {
   test.setTimeout(60_000);
   const directory = await mkdtemp(join(tmpdir(), 'songkit-update-'));
   const versions = ['0.0.1', '0.0.2'];
@@ -64,6 +67,12 @@ test('PWA updates after an explicit choice and preserves the draft', async ({ co
     await other.goto(url);
     await expect(other.locator('.app-version')).toHaveText('v0.0.1');
 
+    const desktop = await page.evaluate(() => matchMedia('(any-pointer: fine)').matches);
+    if (desktop) {
+      await other.goto(url.replace('view=editor', 'view=piano'));
+      await other.getByRole('button', { name: '● Запись' }).click();
+      await other.keyboard.press('z');
+    }
     current = versions[1];
     rejectNewBundle = true;
     const failedState = await page.evaluate(async () => {
@@ -99,6 +108,33 @@ test('PWA updates after an explicit choice and preserves the draft', async ({ co
     await expect(page.getByRole('button', { name: 'Обновить', exact: true })).toHaveCount(0);
     await expect(page.getByRole('button', { name: 'Такт 1', exact: true })).toBeEnabled();
     rejectNewBundle = false;
+
+    if (desktop) {
+      const tempo = page.getByLabel('Темп BPM', { exact: true });
+      await tempo.fill('239');
+      await tempo.press('Enter');
+      await tempo.blur();
+      await expect(page.getByText('Черновик на устройстве', { exact: true })).toBeVisible();
+
+      await page.evaluate(() => window.dispatchEvent(new Event('online')));
+      await expect(page.locator('.app-version')).toHaveText('v0.0.2', { timeout: 15000 });
+      await expect(tempo).toHaveValue('239');
+      await expect(other.getByRole('button', { name: '■ Стоп' })).toBeVisible();
+      const reloaded = other.waitForEvent('load');
+      await other.getByRole('button', { name: '■ Стоп' }).click();
+      await other.getByRole('button', { name: 'Очистить' }).click();
+      await reloaded;
+      await other.close();
+      await context.setOffline(true);
+      await page.reload();
+      await expect(page.locator('.app-version')).toHaveText('v0.0.2');
+      await expect(tempo).toHaveValue('239');
+      current = versions[0];
+      await context.setOffline(false);
+      await expect(page.locator('.app-version')).toHaveText('v0.0.1', { timeout: 15000 });
+      await expect(tempo).toHaveValue('239');
+      return;
+    }
     for (const client of [page, other]) {
       await client.evaluate(async () =>
         (await navigator.serviceWorker.getRegistration())?.update(),
