@@ -404,7 +404,17 @@ export function DrumEditor({
           )}
         </section>
       )}
-      <main inert={updateBusy}>
+      <main
+        inert={updateBusy}
+        data-update-blocked={
+          !saveEnabled ||
+          autosave.status !== 'Черновик на устройстве' ||
+          playback.playing ||
+          playback.loading ||
+          !!activePreview ||
+          updateBusy
+        }
+      >
         <div className="page-heading editor-heading">
           <div className="instrument-heading">
             <h1>{t('Барабанный редактор', 'Drum editor')}</h1>

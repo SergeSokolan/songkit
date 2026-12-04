@@ -1,3 +1,4 @@
+import { watchUpdates } from './watch-updates';
 import { Piano } from '../pages/piano';
 import { Guitar } from '../pages/guitar';
 import { StrictMode, useEffect, useRef, useState, type MouseEventHandler } from 'react';
@@ -35,17 +36,13 @@ function App() {
   } | null>(null);
   const [ready, setReady] = useState(false);
   const [offlineError, setOfflineError] = useState('');
+  const [registration, setRegistration] = useState<ServiceWorkerRegistration>();
   const {
     needRefresh: [updateAvailable],
   } = useRegisterSW({
     onNeedReload() {},
     onRegisteredSW(_url, registration) {
-      if (!registration) return;
-      const check = () => {
-        if (!document.hidden && navigator.onLine) void registration.update().catch(() => {});
-      };
-      document.addEventListener('visibilitychange', check);
-      window.addEventListener('online', check);
+      setRegistration(registration);
     },
     onOfflineReady() {
       setReady(true);
@@ -54,6 +51,10 @@ function App() {
       setOfflineError('Офлайн-режим недоступен. Проверьте соединение и перезагрузите страницу.');
     },
   });
+  useEffect(() => {
+    if (registration)
+      return watchUpdates(registration, window.matchMedia('(any-pointer: fine)').matches);
+  }, [registration]);
   useEffect(() => {
     if (keepEditor || (explicitView && explicitView !== 'editor')) return;
     let active = true;

@@ -1,5 +1,9 @@
 .piano {
-  max-width: 760px;
+  max-width: 1180px;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
   margin: 2rem auto;
   padding: 0 16px;
 }
@@ -37,6 +41,8 @@
 }
 .piano-keys button {
   min-width: 0;
+  appearance: none;
+  box-shadow: none;
   touch-action: none;
   user-select: none;
   display: flex;
@@ -62,13 +68,14 @@
   color: white;
   border-color: #151614;
 }
-.piano-keys button[data-active='true'] {
-  background: var(--action);
-  color: var(--on-action);
+.piano-pitch {
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.15;
 }
 .piano-keys kbd {
   font: 11px monospace;
-  opacity: 0.8;
+  opacity: 0.7;
 }
 .piano-panel p {
   line-height: 1.6;
@@ -85,81 +92,66 @@
   margin-top: 1rem;
   color: var(--muted);
 }
-.piano-key-group {
-  position: relative;
+
+.piano-scroll {
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+}
+.piano-range {
   display: flex;
-  width: 37.5%;
-  --white-count: 3;
+  min-width: 720px;
 }
-.piano-key-group + .piano-key-group {
-  width: 62.5%;
-  --white-count: 5;
+.piano-octave {
+  min-width: 0;
+  flex: 7;
 }
-.piano-key-group button {
-  width: calc(100% / var(--white-count));
+.piano-octave:last-child {
+  flex: 8;
 }
-.piano-key-group .black {
-  width: calc(64% / var(--white-count));
+.piano-register {
+  padding: 8px 0;
+  color: var(--muted);
+  touch-action: pan-x;
+}
+.piano-keys {
+  margin: 0;
+  height: clamp(150px, 22vw, 220px);
 }
 .piano-touch-help {
   display: none;
 }
 @media (pointer: coarse) {
-  .piano-desktop-help,
-  .piano-keys kbd {
-    display: none;
+  .piano-range {
+    min-width: 1518px;
   }
   .piano-touch-help {
     display: block;
   }
+  .piano-desktop-help {
+    display: none;
+  }
   .piano-tools button,
   .piano-spelling select {
-    min-width: 44px;
     min-height: 44px;
+    min-width: 44px;
   }
 }
-@media (pointer: coarse) and (max-width: 560px) {
+@media (max-width: 560px) {
   .piano {
     margin: 0 auto;
     padding: 0 8px;
   }
-  .piano h1 {
-    margin: 0.3em 0;
-  }
   .piano-panel {
     padding: 10px;
-    margin: 10px 0;
-  }
-  .piano-keys {
-    height: auto;
-    flex-direction: column;
-    gap: 8px;
-    margin-top: 8px;
-  }
-  .piano-key-group {
-    width: 60%;
-    height: 100px;
-  }
-  .piano-key-group + .piano-key-group {
-    width: 100%;
-  }
-  .piano-key-group .black {
-    width: max(44px, calc(66% / var(--white-count)));
-    height: 54%;
-  }
-  .piano-key-group button {
-    padding-bottom: 6px;
   }
   .piano-panel:first-of-type .piano-tools {
     display: grid;
-    gap: 4px;
   }
   .piano-tools strong {
     min-height: 2.6em;
-    display: flex;
-    align-items: center;
   }
-  .piano-spelling {
-    margin-top: 8px;
-  }
+}
+.piano-keys button[data-active='true'] {
+  background-color: var(--action);
+  color: var(--on-action);
 }

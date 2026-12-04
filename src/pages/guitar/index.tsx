@@ -45,6 +45,7 @@ export function Guitar() {
   const [riffMode, setRiffMode] = useState(false),
     [activeBeat, setActiveBeat] = useState(-1);
   const [conflicted, setConflicted] = useState(false);
+  const [saving, setSaving] = useState(false);
   const history = useRef<(Loop | null)[]>([]),
     audio = useRef(new GuitarAudio()),
     retryAudio = useRef<AudioRequest | null>(null),
@@ -98,13 +99,18 @@ export function Guitar() {
   }, []);
   function persist(v: Loop | null) {
     const id = ++revision.current;
+    setSaving(true);
     error('');
     void saveLoop(v).then(
       () => {
-        if (revision.current === id) setConflicted(false);
+        if (revision.current === id) {
+          setConflicted(false);
+          setSaving(false);
+        }
       },
       (cause) => {
         if (revision.current !== id) return;
+        setSaving(false);
         if (cause instanceof DraftConflict) setConflicted(true);
         else error('save');
       },
@@ -231,7 +237,19 @@ export function Guitar() {
   const relatives = relations(source);
   const options = [relatives.relative, ...relatives.neighbours, ...relatives.related];
   return (
-    <main className="guitar">
+    <main
+      className="guitar"
+      data-update-blocked={
+        saving ||
+        !!problem ||
+        conflicted ||
+        failed ||
+        !!transport ||
+        !!candidate ||
+        !!pendingForm ||
+        replace
+      }
+    >
       <h1>{t('Гитара', 'Guitar')}</h1>
       {failed ? (
         <p role="alert">
