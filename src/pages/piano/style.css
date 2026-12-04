@@ -1,0 +1,165 @@
+.piano {
+  max-width: 760px;
+  margin: 2rem auto;
+  padding: 0 16px;
+}
+.piano-panel {
+  background: var(--surface);
+  border: 1px solid var(--separator);
+  border-radius: 16px;
+  padding: clamp(12px, 3vw, 24px);
+  margin: 18px 0;
+}
+.piano-tools {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.piano-tools strong {
+  font-size: clamp(18px, 4vw, 27px);
+}
+.piano-tools button {
+  border-radius: 8px;
+  padding: 8px 12px;
+}
+.piano-tools button[aria-pressed='true'] {
+  background: var(--action);
+  color: var(--on-action);
+}
+.piano-keys {
+  display: flex;
+  position: relative;
+  margin-top: 18px;
+  height: clamp(156px, 32vw, 234px);
+  isolation: isolate;
+}
+.piano-keys button {
+  min-width: 0;
+  touch-action: none;
+  user-select: none;
+  display: flex;
+  flex-direction: column;
+  justify-content: end;
+  align-items: center;
+  gap: 5px;
+  width: 12.5%;
+  background: #faf7ed;
+  color: #262724;
+  border-radius: 0 0 7px 7px;
+  border: 1px solid #797b75;
+  padding: 5px 0 12px;
+}
+.piano-keys .black {
+  position: absolute;
+  top: 0;
+  transform: translateX(-50%);
+  z-index: 1;
+  width: 8%;
+  height: 62%;
+  background: #262724;
+  color: white;
+  border-color: #151614;
+}
+.piano-keys button[data-active='true'] {
+  background: var(--action);
+  color: var(--on-action);
+}
+.piano-keys kbd {
+  font: 11px monospace;
+  opacity: 0.8;
+}
+.piano-panel p {
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+.piano h2 {
+  margin: 0;
+}
+.piano-spelling {
+  display: flex;
+  gap: 0.6rem;
+  align-items: center;
+  flex-wrap: wrap;
+  margin-top: 1rem;
+  color: var(--muted);
+}
+.piano-key-group {
+  position: relative;
+  display: flex;
+  width: 37.5%;
+  --white-count: 3;
+}
+.piano-key-group + .piano-key-group {
+  width: 62.5%;
+  --white-count: 5;
+}
+.piano-key-group button {
+  width: calc(100% / var(--white-count));
+}
+.piano-key-group .black {
+  width: calc(64% / var(--white-count));
+}
+.piano-touch-help {
+  display: none;
+}
+@media (pointer: coarse) {
+  .piano-desktop-help,
+  .piano-keys kbd {
+    display: none;
+  }
+  .piano-touch-help {
+    display: block;
+  }
+  .piano-tools button,
+  .piano-spelling select {
+    min-width: 44px;
+    min-height: 44px;
+  }
+}
+@media (pointer: coarse) and (max-width: 560px) {
+  .piano {
+    margin: 0 auto;
+    padding: 0 8px;
+  }
+  .piano h1 {
+    margin: 0.3em 0;
+  }
+  .piano-panel {
+    padding: 10px;
+    margin: 10px 0;
+  }
+  .piano-keys {
+    height: auto;
+    flex-direction: column;
+    gap: 8px;
+    margin-top: 8px;
+  }
+  .piano-key-group {
+    width: 60%;
+    height: 100px;
+  }
+  .piano-key-group + .piano-key-group {
+    width: 100%;
+  }
+  .piano-key-group .black {
+    width: max(44px, calc(66% / var(--white-count)));
+    height: 54%;
+  }
+  .piano-key-group button {
+    padding-bottom: 6px;
+  }
+  .piano-panel:first-of-type .piano-tools {
+    display: grid;
+    gap: 4px;
+  }
+  .piano-tools strong {
+    min-height: 2.6em;
+    display: flex;
+    align-items: center;
+  }
+  .piano-spelling {
+    margin-top: 8px;
+  }
+}

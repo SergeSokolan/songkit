@@ -72,6 +72,7 @@ function describePreviewRange({ start, end }: FillRange, language: Language) {
 interface Props {
   visible: boolean;
   guitarLink?: React.ReactNode;
+  pianoLink?: ReactNode;
   guideHref: string;
   onGuide: MouseEventHandler<HTMLAnchorElement>;
   preferences?: ReactNode;
@@ -84,6 +85,7 @@ interface Props {
 export function DrumEditor({
   visible,
   guitarLink,
+  pianoLink,
   guideHref,
   onGuide,
   preferences,
@@ -797,6 +799,7 @@ export function DrumEditor({
           {t('Звуки MuldjordKit', 'MuldjordKit sounds')}
         </a>
 
+        {pianoLink}
         <a className="text-button" href={guideHref} onClick={onGuide}>
           {t('Инструкция по установке', 'Installation guide')}
         </a>

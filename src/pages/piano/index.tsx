@@ -1,0 +1,288 @@
+import { useEffect, useRef, useState } from 'react';
+import { useLanguage } from '../../shared/i18n';
+import './style.css';
+
+const letters = 'AWSEDFTGYHUJK';
+const american = 'C C♯/D♭ D D♯/E♭ E F F♯/G♭ G G♯/A♭ A A♯/B♭ B'.split(' ');
+const russian = 'до до♯/ре♭ ре ре♯/ми♭ ми фа фа♯/соль♭ соль соль♯/ля♭ ля ля♯/си♭ си'.split(' ');
+const white = [0, 2, 4, 5, 7, 9, 11, 12];
+const major = [0, 2, 4, 5, 7, 9, 11];
+const octaveNames = [
+  'Субконтроктава',
+  'Контроктава',
+  'Большая октава',
+  'Малая октава',
+  'Первая октава',
+  'Вторая октава',
+  'Третья октава',
+  'Четвёртая октава',
+  'Пятая октава',
+];
+const octaveForms = [
+  'субконтроктавы',
+  'контроктавы',
+  'большой октавы',
+  'малой октавы',
+  'первой октавы',
+  'второй октавы',
+  'третьей октавы',
+  'четвёртой октавы',
+  'пятой октавы',
+];
+function spelling(note: number, names: string[], flat: boolean) {
+  const [sharp, alternative] = names[note % 12].split('/');
+  return flat && alternative ? alternative : sharp;
+}
+function scales(notes: number[], en: boolean) {
+  const pitches = [...new Set(notes.map((note) => note % 12))];
+  if (pitches.length < 3)
+    return en
+      ? 'Play three different notes to see suggestions.'
+      : 'Сыграйте три разные ноты для первой подсказки.';
+  const matches: string[] = [];
+  for (let root = 0; root < 12; root++) {
+    if (pitches.every((p) => major.includes((p - root + 12) % 12))) {
+      matches.push(
+        american[root] +
+          (en ? ' major' : ' мажор') +
+          ' / ' +
+          american[(root + 9) % 12] +
+          (en ? ' minor' : ' минор'),
+      );
+    }
+  }
+  return (
+    matches.join(' · ') ||
+    (en
+      ? 'No major or natural minor scale contains every note.'
+      : 'Ни одна мажорная или натуральная минорная гамма не содержит все записанные ноты.')
+  );
+}
+export function Piano() {
+  const en = useLanguage() === 'en';
+  const [oct, setOct] = useState(4),
+    [last, setLast] = useState<number | null>(null);
+  const [record, setRecord] = useState(false),
+    [notes, setNotes] = useState<number[]>([]);
+  const [active, setActive] = useState<number[]>([]),
+    [audioError, setAudioError] = useState(false);
+  const [flat, setFlat] = useState(false);
+  function name(note: number, names: string[]) {
+    const pitch = spelling(note, names, flat),
+      octave = Math.floor(note / 12) - 1;
+    return names === american
+      ? pitch + octave
+      : pitch.replace('♭', '-бемоль').replace('♯', '-диез') + ' ' + octaveForms[octave];
+  }
+  const audio = useRef<AudioContext | null>(null);
+  const voices = useRef(new Map<string, { note: number; stop: () => void }>());
+  function release(id: string) {
+    voices.current.get(id)?.stop();
+    voices.current.delete(id);
+    setActive([...voices.current.values()].map((v) => v.note));
+  }
+  function press(id: string, index: number) {
+    if (voices.current.has(id)) return;
+    const note = (oct + 1) * 12 + index;
+    setLast(note);
+    if (record) setNotes((old) => [...old, note]);
+    try {
+      const ctx = (audio.current ??= new AudioContext());
+      void ctx.resume().catch(() => setAudioError(true));
+      const osc = ctx.createOscillator(),
+        gain = ctx.createGain(),
+        now = ctx.currentTime;
+      osc.type = 'triangle';
+      osc.frequency.value = 440 * 2 ** ((note - 69) / 12);
+      gain.gain.setValueAtTime(0.0001, now);
+      gain.gain.exponentialRampToValueAtTime(0.17, now + 0.012);
+      gain.gain.setTargetAtTime(0.055, now + 0.04, 0.32);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start();
+      osc.onended = () => {
+        osc.disconnect();
+        gain.disconnect();
+      };
+      voices.current.set(id, {
+        note,
+        stop: () => {
+          gain.gain.cancelAndHoldAtTime(ctx.currentTime);
+          gain.gain.setTargetAtTime(0.0001, ctx.currentTime, 0.018);
+          osc.stop(ctx.currentTime + 0.12);
+        },
+      });
+      setActive([...voices.current.values()].map((v) => v.note));
+    } catch {
+      setAudioError(true);
+    }
+  }
+  useEffect(() => {
+    function down(e: KeyboardEvent) {
+      if (e.metaKey || e.altKey || e.ctrlKey || !e.code.startsWith('Key')) return;
+      const i = letters.indexOf(e.code.slice(3));
+      if (i < 0) return;
+      e.preventDefault();
+      if (!e.repeat) press(e.code, i);
+    }
+    function up(e: KeyboardEvent) {
+      if (voices.current.has(e.code)) release(e.code);
+    }
+    function hush() {
+      for (const id of voices.current.keys()) release(id);
+    }
+    function hidden() {
+      if (document.hidden) hush();
+    }
+    window.addEventListener('keydown', down);
+    window.addEventListener('keyup', up);
+    window.addEventListener('blur', hush);
+    document.addEventListener('visibilitychange', hidden);
+    return () => {
+      window.removeEventListener('keydown', down);
+      window.removeEventListener('keyup', up);
+      window.removeEventListener('blur', hush);
+      document.removeEventListener('visibilitychange', hidden);
+    };
+  });
+  useEffect(() => {
+    const playing = voices.current;
+    return () => {
+      for (const voice of playing.values()) voice.stop();
+      playing.clear();
+      void audio.current?.close();
+      audio.current = null;
+    };
+  }, []);
+  return (
+    <main className="piano">
+      <h1>{en ? 'Piano' : 'Пианино'}</h1>
+      <p className="piano-desktop-help">
+        {en
+          ? 'Play the keys or use the letters shown on your keyboard.'
+          : 'Играйте мышью, касанием или клавишами ПК по буквенным подсказкам.'}
+      </p>
+      <p className="piano-touch-help">
+        {en
+          ? 'Touch and hold a key to play.'
+          : 'Коснитесь клавиши и удерживайте её, чтобы продлить звук.'}
+      </p>
+      <section className="piano-panel">
+        <div className="piano-tools">
+          <strong>
+            {last === null ? '—' : name(last, american) + ' · ' + name(last, russian)}
+          </strong>
+          <div>
+            <button
+              aria-label={en ? 'Lower octave' : 'Октавой ниже'}
+              disabled={oct <= 1}
+              onClick={() => setOct(oct - 1)}
+            >
+              −
+            </button>{' '}
+            <span>{en ? 'Octave ' + oct : octaveNames[oct]}</span>{' '}
+            <button
+              aria-label={en ? 'Higher octave' : 'Октавой выше'}
+              disabled={oct >= 7}
+              onClick={() => setOct(oct + 1)}
+            >
+              +
+            </button>
+          </div>
+        </div>
+        <div className="piano-keys">
+          {[letters.slice(0, 5), letters.slice(5)].map((group, groupIndex) => (
+            <div className="piano-key-group" key={group}>
+              {Array.from(group, (key) => {
+                const i = letters.indexOf(key),
+                  whiteCount = groupIndex === 0 ? 3 : 5;
+                const preceding = white.filter((x) => x < i).length - (groupIndex === 0 ? 0 : 3);
+                const dark = !white.includes(i),
+                  note = (oct + 1) * 12 + i;
+                return (
+                  <button
+                    key={key}
+                    className={dark ? 'black' : ''}
+                    style={dark ? { left: (preceding / whiteCount) * 100 + '%' } : undefined}
+                    aria-label={
+                      name(note, american) + ' · ' + name(note, russian) + ' (' + key + ')'
+                    }
+                    data-active={active.includes(note)}
+                    onPointerDown={(e) => {
+                      if (e.button !== 0) return;
+                      e.currentTarget.setPointerCapture(e.pointerId);
+                      press('p' + e.pointerId, i);
+                    }}
+                    onLostPointerCapture={(e) => release('p' + e.pointerId)}
+                    onClick={(e) => {
+                      if (e.detail === 0) {
+                        const id = 'click' + key;
+                        press(id, i);
+                        window.setTimeout(() => release(id), 240);
+                      }
+                    }}
+                  >
+                    <span>{spelling(i, american, flat)}</span>
+                    <kbd>{key}</kbd>
+                  </button>
+                );
+              })}
+            </div>
+          ))}
+        </div>
+        <label className="piano-spelling">
+          {en ? 'Black key spelling' : 'Написание чёрных клавиш'}{' '}
+          <select
+            value={flat ? 'flat' : 'sharp'}
+            onChange={(e) => setFlat(e.target.value === 'flat')}
+          >
+            <option value="sharp">{en ? 'Sharps (♯)' : 'Диезы (♯)'}</option>
+            <option value="flat">{en ? 'Flats (♭)' : 'Бемоли (♭)'}</option>
+          </select>
+        </label>
+      </section>
+      {audioError && (
+        <p role="alert">
+          {en
+            ? 'Audio unavailable. Check your browser audio settings.'
+            : 'Звук недоступен. Проверьте настройки звука браузера.'}
+        </p>
+      )}
+      <section className="piano-panel">
+        <div className="piano-tools">
+          <h2>{en ? 'Melody' : 'Мелодия'}</h2>
+          <div>
+            <button aria-pressed={record} onClick={() => setRecord(!record)}>
+              {record ? (en ? '■ Stop' : '■ Стоп') : en ? '● Record' : '● Запись'}
+            </button>{' '}
+            {notes.length > 0 && (
+              <button onClick={() => setNotes([])}>{en ? 'Clear' : 'Очистить'}</button>
+            )}
+          </div>
+        </div>
+        {notes.length ? (
+          <>
+            <p>{notes.map((n) => name(n, american)).join(' · ')}</p>
+            <p>{notes.map((n) => name(n, russian)).join(' · ')}</p>
+          </>
+        ) : (
+          <p>
+            {record
+              ? en
+                ? 'Play the first note.'
+                : 'Сыграйте первую ноту.'
+              : en
+                ? 'Press Record to collect notes in order.'
+                : 'Нажмите «Запись», чтобы собрать сыгранные ноты в строку.'}
+          </p>
+        )}
+        {notes.length > 0 && (
+          <>
+            <h3>{en ? 'Compatible keys and scales' : 'Подходящие тональности и гаммы'}</h3>
+            <p>{scales(notes, en)}</p>
+          </>
+        )}
+      </section>
+    </main>
+  );
+}
