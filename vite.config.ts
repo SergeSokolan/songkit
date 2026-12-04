@@ -90,6 +90,7 @@ export default defineConfig({
         ],
       },
       workbox: {
+        importScripts: ['migrate-013.js'],
         globPatterns: ['**/*.{js,css,html,svg,png,wav,woff2,txt,webmanifest}'],
         maximumFileSizeToCacheInBytes: 8 * 1024 * 1024,
         cleanupOutdatedCaches: true,
