@@ -4,6 +4,7 @@ export interface SavedTake {
   created: number;
   audio: Blob;
 }
+type StoredTake = Omit<SavedTake, 'audio'> & { audio: ArrayBuffer | Blob };
 function openLibrary(): Promise<IDBDatabase> {
   return new Promise((resolve, reject) => {
     const req = indexedDB.open('songkit-piano-recordings', 1);
@@ -18,7 +19,7 @@ export async function listTakes(): Promise<SavedTake[]> {
     return await new Promise<SavedTake[]>((resolve, reject) => {
       const req = db.transaction('takes').objectStore('takes').getAll();
       req.onsuccess = () =>
-        resolve((req.result as SavedTake[]).sort((a, b) => b.created - a.created));
+        resolve((req.result as StoredTake[]).map((take) => ({ ...take, audio: take.audio instanceof Blob ? take.audio : new Blob([take.audio], { type: 'audio/wav' }) })).sort((a, b) => b.created - a.created));
       req.onerror = () => reject(req.error);
     });
   } finally {
@@ -26,13 +27,14 @@ export async function listTakes(): Promise<SavedTake[]> {
   }
 }
 export async function saveTake(take: SavedTake) {
+  const audio = await take.audio.arrayBuffer();
   const db = await openLibrary();
   try {
     await new Promise<void>((resolve, reject) => {
       const tx = db.transaction('takes', 'readwrite');
       tx.oncomplete = () => resolve();
       tx.onabort = () => reject(tx.error);
-      tx.objectStore('takes').put(take);
+      tx.objectStore('takes').put({ ...take, audio });
     });
   } finally {
     db.close();
