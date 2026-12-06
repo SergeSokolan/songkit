@@ -70,7 +70,7 @@ test('PWA applies desktop and mobile updates and preserves the draft', async ({
     const desktop = await page.evaluate(() => matchMedia('(any-pointer: fine)').matches);
     if (desktop) {
       await other.goto(url.replace('view=editor', 'view=piano'));
-      await other.getByRole('button', { name: '● Запись' }).click();
+      await other.getByRole('button', { name: 'Начать подбор' }).click();
       await other.keyboard.press('z');
     }
     current = versions[1];
@@ -119,9 +119,9 @@ test('PWA applies desktop and mobile updates and preserves the draft', async ({
       await page.evaluate(() => window.dispatchEvent(new Event('online')));
       await expect(page.locator('.app-version')).toHaveText('v0.0.2', { timeout: 15000 });
       await expect(tempo).toHaveValue('239');
-      await expect(other.getByRole('button', { name: '■ Стоп' })).toBeVisible();
+      await expect(other.getByRole('button', { name: 'Остановить подбор' })).toBeVisible();
       const reloaded = other.waitForEvent('load');
-      await other.getByRole('button', { name: '■ Стоп' }).click();
+      await other.getByRole('button', { name: 'Остановить подбор' }).click();
       await other.getByRole('button', { name: 'Очистить' }).click();
       await reloaded;
       await other.close();

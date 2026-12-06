@@ -1,5 +1,6 @@
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { useLanguage } from '../../shared/i18n';
+import { RecordingPanel, type PianoMix } from './recording-panel';
 import './style.css';
 
 // Two piano-like manuals on a physical QWERTY keyboard, in ascending pitch order.
@@ -88,7 +89,16 @@ export function Piano() {
       ? pitch + octave
       : pitch.replace('♭', '-бемоль').replace('♯', '-диез') + ' ' + octaveForms[octave];
   }
-  const audio = useRef<AudioContext | null>(null);
+  const audio = useRef<PianoMix | null>(null);
+  const getMix = useCallback(() => {
+    if (!audio.current) {
+      const context = new AudioContext(),
+        output = context.createGain();
+      output.connect(context.destination);
+      audio.current = { context, output };
+    }
+    return audio.current;
+  }, []);
   const voices = useRef(new Map<string, { note: number; stop?: () => void }>());
   function release(id: string) {
     voices.current.get(id)?.stop?.();
@@ -103,7 +113,7 @@ export function Piano() {
     setLast(note);
     if (record) setNotes((old) => [...old, note]);
     try {
-      const ctx = (audio.current ??= new AudioContext());
+      const { context: ctx, output } = getMix();
       void ctx.resume().catch(() => setAudioError(true));
       const osc = ctx.createOscillator(),
         gain = ctx.createGain(),
@@ -114,7 +124,7 @@ export function Piano() {
       gain.gain.exponentialRampToValueAtTime(0.17, now + 0.012);
       gain.gain.setTargetAtTime(0.055, now + 0.04, 0.32);
       osc.connect(gain);
-      gain.connect(ctx.destination);
+      gain.connect(output);
       osc.start();
       osc.onended = () => {
         osc.disconnect();
@@ -170,7 +180,11 @@ export function Piano() {
     return () => {
       for (const voice of playing.values()) voice.stop?.();
       playing.clear();
-      void audio.current?.close();
+      const mix = audio.current;
+      if (mix)
+        void Promise.resolve(mix.captureDone)
+          .then(() => mix.context.close())
+          .catch(() => {});
       audio.current = null;
     };
   }, []);
@@ -282,6 +296,7 @@ export function Piano() {
           </select>
         </label>
       </section>
+      <RecordingPanel en={en} getMix={getMix} />
       {audioError && (
         <p role="alert">
           {en
@@ -291,10 +306,16 @@ export function Piano() {
       )}
       <section className="piano-panel">
         <div className="piano-tools">
-          <h2>{en ? 'Melody' : 'Мелодия'}</h2>
+          <h2>{en ? 'Note picking' : 'Подбор'}</h2>
           <div>
             <button aria-pressed={record} onClick={() => setRecord(!record)}>
-              {record ? (en ? '■ Stop' : '■ Стоп') : en ? '● Record' : '● Запись'}
+              {record
+                ? en
+                  ? 'Stop picking'
+                  : 'Остановить подбор'
+                : en
+                  ? 'Start picking'
+                  : 'Начать подбор'}
             </button>{' '}
             {notes.length > 0 && (
               <button onClick={() => setNotes([])}>{en ? 'Clear' : 'Очистить'}</button>
@@ -313,8 +334,8 @@ export function Piano() {
                 ? 'Play the first note.'
                 : 'Сыграйте первую ноту.'
               : en
-                ? 'Press Record to collect notes in order.'
-                : 'Нажмите «Запись», чтобы собрать сыгранные ноты в строку.'}
+                ? 'Start picking to collect notes in order.'
+                : 'Нажмите «Начать подбор», чтобы собрать сыгранные ноты в строку.'}
           </p>
         )}
         {notes.length > 0 && (

@@ -1,7 +1,7 @@
 {
-  "version": "0.14.1",
-  "uiSourceHash": "91ecaa10ef35e90232d0567e0e7e2786cd49d74570fd47b23e879fb66f370864",
-  "capturedOn": "2026-12-04",
+  "version": "0.15.0",
+  "uiSourceHash": "a415a6bf57aa395c4a43bacc8e3ec8e8c9ff0987b7df12f50df32ab3d41c825b",
+  "capturedOn": "2026-12-06",
   "browser": "Playwright Chromium, CSS viewports; not a real iPhone",
   "files": [
     "after-360.png",
