@@ -19,7 +19,17 @@ export async function listTakes(): Promise<SavedTake[]> {
     return await new Promise<SavedTake[]>((resolve, reject) => {
       const req = db.transaction('takes').objectStore('takes').getAll();
       req.onsuccess = () =>
-        resolve((req.result as StoredTake[]).map((take) => ({ ...take, audio: take.audio instanceof Blob ? take.audio : new Blob([take.audio], { type: 'audio/wav' }) })).sort((a, b) => b.created - a.created));
+        resolve(
+          (req.result as StoredTake[])
+            .map((take) => ({
+              ...take,
+              audio:
+                take.audio instanceof Blob
+                  ? take.audio
+                  : new Blob([take.audio], { type: 'audio/wav' }),
+            }))
+            .sort((a, b) => b.created - a.created),
+        );
       req.onerror = () => reject(req.error);
     });
   } finally {
