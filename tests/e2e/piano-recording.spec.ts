@@ -50,7 +50,7 @@ test('запись исполнения сохраняет ноту, паузу 
   await playFor(0.15);
   await stop.click();
   await expect(page.getByRole('link', { name: 'Скачать WAV' })).toBeVisible();
-  await page.reload();
+  await page.reload({ waitUntil: 'domcontentloaded' });
   await expect(page.getByRole('option', { name: 'Проба' })).toBeAttached();
   const download = page.waitForEvent('download');
   await page.getByRole('link', { name: 'Скачать WAV' }).click();
