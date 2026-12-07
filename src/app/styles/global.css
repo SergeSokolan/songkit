@@ -2049,6 +2049,16 @@ h1[data-route-focus='history']:focus-visible {
 }
 
 @media (max-width: 600px) {
+  .topbar .brand .app-version {
+    margin-inline-start: 8px;
+    font-size: 12px;
+    font-weight: 500;
+    letter-spacing: normal;
+    color: var(--muted);
+  }
+  .app-shell .editor-heading {
+    margin-block-end: 10px;
+  }
   .editor-settings {
     margin-inline-start: auto;
   }

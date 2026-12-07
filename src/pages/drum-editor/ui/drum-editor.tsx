@@ -352,6 +352,9 @@ export function DrumEditor({
       );
     }
   };
+  const versionLabel = (
+    <span className="app-version">v{import.meta.env.VITE_APP_VERSION ?? 'dev'}</span>
+  );
   const headerMeta = (
     <div className="header-meta">
       <span className={`connection-status ${offlineReady ? 'ready' : ''}`} role="status">
@@ -368,7 +371,7 @@ export function DrumEditor({
         aria-label={t('Исходный код SongKit на GitHub', 'SongKit source code on GitHub')}
       >
         <Icon name="github" size={18} />
-        <span className="app-version">v{import.meta.env.VITE_APP_VERSION ?? 'dev'}</span>
+        {!phone && versionLabel}
       </a>
     </div>
   );
@@ -382,6 +385,7 @@ export function DrumEditor({
             <i />
           </span>
           songkit<span className="brand-dot">.</span>
+          {phone && versionLabel}
         </a>
         {phone ? (
           <details className="editor-settings">
