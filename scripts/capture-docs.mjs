@@ -53,8 +53,8 @@ try {
     await page
       .locator('.app-version')
       .filter({ hasText: 'v' + version })
-      .waitFor();
-    await page.getByText('Доступно офлайн', { exact: true }).waitFor();
+      .waitFor({ state: 'attached' });
+    await page.getByText('Доступно офлайн', { exact: true }).waitFor({ state: 'attached' });
     await page.getByText('Черновик на устройстве', { exact: true }).waitFor();
     measurements.push(
       await page.evaluate(() => {

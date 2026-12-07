@@ -6,7 +6,7 @@ test('drum score draws stacked, straight and triplet hits and is available on fi
 }) => {
   await page.setViewportSize({ width: 390, height: 664 });
   await page.goto('./?view=editor');
-  await expect(page.getByText('Доступно офлайн', { exact: true })).toBeVisible();
+  await expect(page.getByText('Доступно офлайн', { exact: true })).toBeAttached();
   const instruments = ['kick', 'snare', 'hat', 'tom1', 'tom2', 'tom3', 'ride', 'crash1', 'crash2'];
   const project = {
     schemaVersion: 2,

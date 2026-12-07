@@ -41,6 +41,9 @@ test('build and reopen a guitar loop offline', async ({ page, context }) => {
 
 test('insert a related chord after the selected bar', async ({ page }) => {
   await page.goto('?view=editor');
+  await page.getByRole('heading', { name: 'Барабанный редактор' }).waitFor();
+  const menu = page.getByLabel('Меню', { exact: true });
+  if (await menu.isVisible()) await menu.click();
   const guitar = page.getByRole('link', { name: 'Гитара', exact: true });
   await expect(guitar).toBeInViewport();
   await guitar.click();

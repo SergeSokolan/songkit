@@ -1,6 +1,6 @@
 {
-  "version": "0.15.1",
-  "uiSourceHash": "4276e4900b70c65816527fce3076064b3d23b78e6f411cde51295bbb70e348e7",
+  "version": "0.16.0",
+  "uiSourceHash": "b83c62efb590dfddacb63069e69825899b7f822a565f198ce179618e063806f8",
   "capturedOn": "2026-12-07",
   "browser": "Playwright Chromium, CSS viewports; not a real iPhone",
   "files": [

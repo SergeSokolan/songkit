@@ -40,7 +40,7 @@ test('theme and language changes preserve the pattern, exports and offline prefe
 }) => {
   await page.setViewportSize({ width: 390, height: 664 });
   await page.goto('./?view=editor');
-  await expect(page.getByText('Доступно офлайн', { exact: true })).toBeVisible();
+  await expect(page.getByText('Доступно офлайн', { exact: true })).toBeAttached();
   const html = page.locator('html');
   await expect(html).toHaveAttribute('data-theme', 'olive');
   await expect(html).toHaveAttribute('lang', 'ru');
@@ -49,6 +49,7 @@ test('theme and language changes preserve the pattern, exports and offline prefe
   const json = await exportBytes(page, 'Проект');
   const midi = await exportBytes(page, 'MIDI');
 
+  await page.getByLabel('Меню', { exact: true }).tap();
   await page.getByLabel('Тема', { exact: true }).selectOption('dusk');
   await expect(html).toHaveAttribute('data-theme', 'dusk');
   const dusk = await html.evaluate((element) => getComputedStyle(element).colorScheme);
@@ -78,6 +79,7 @@ test('theme and language changes preserve the pattern, exports and offline prefe
   await page.reload();
   await expect(html).toHaveAttribute('lang', 'en');
   await expect(html).toHaveAttribute('data-theme', 'linen');
+  await page.getByLabel('Menu', { exact: true }).tap();
   await expect(page.getByLabel('Language', { exact: true })).toHaveValue('en');
   expect(await exportBytes(page, 'Project')).toEqual(json);
 });
@@ -97,6 +99,7 @@ test('preference controls fit narrow screens and work when local storage is bloc
   const html = page.locator('html');
   await expect(html).toHaveAttribute('data-theme', 'olive');
   await expect(html).toHaveAttribute('lang', 'ru');
+  await page.getByLabel('Меню', { exact: true }).tap();
   const theme = page.getByLabel('Тема', { exact: true });
   await theme.focus();
   await expect(theme).toBeFocused();

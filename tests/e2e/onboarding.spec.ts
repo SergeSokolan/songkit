@@ -13,7 +13,7 @@ test('first visit opens the editor, then returning visits preserve the route and
   await page.getByRole('link', { name: 'Открыть редактор' }).click();
   const editor = page.getByRole('heading', { name: 'Барабанный редактор' });
   await expect(editor).toBeFocused();
-  await expect(page.getByText('Доступно офлайн', { exact: true })).toBeVisible();
+  await expect(page.getByText('Доступно офлайн', { exact: true })).toBeAttached();
   await page.getByRole('button', { name: 'Бочка, такт 1, шаг 2, пусто', exact: true }).click();
   const recorded = page.getByRole('button', { name: 'Бочка, такт 1, шаг 2, Обычный', exact: true });
   await expect(recorded).toBeVisible();
