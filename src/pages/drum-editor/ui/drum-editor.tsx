@@ -355,6 +355,18 @@ export function DrumEditor({
   const versionLabel = (
     <span className="app-version">v{import.meta.env.VITE_APP_VERSION ?? 'dev'}</span>
   );
+  const githubLink = (
+    <a
+      className="github-link"
+      href="https://github.com/SergeSokolan/songkit"
+      target="_blank"
+      rel="noopener noreferrer"
+      aria-label={t('Исходный код SongKit на GitHub', 'SongKit source code on GitHub')}
+    >
+      <Icon name="github" size={18} />
+      {versionLabel}
+    </a>
+  );
   const headerMeta = (
     <div className="header-meta">
       <span className={`connection-status ${offlineReady ? 'ready' : ''}`} role="status">
@@ -363,16 +375,7 @@ export function DrumEditor({
           ? t('Доступно офлайн', 'Available offline')
           : t('Подготовка офлайн…', 'Preparing offline access…')}
       </span>
-      <a
-        className="github-link"
-        href="https://github.com/SergeSokolan/songkit"
-        target="_blank"
-        rel="noopener noreferrer"
-        aria-label={t('Исходный код SongKit на GitHub', 'SongKit source code on GitHub')}
-      >
-        <Icon name="github" size={18} />
-        {!phone && versionLabel}
-      </a>
+      {!phone && githubLink}
     </div>
   );
   return (
@@ -385,8 +388,8 @@ export function DrumEditor({
             <i />
           </span>
           songkit<span className="brand-dot">.</span>
-          {phone && versionLabel}
         </a>
+        {phone && githubLink}
         {phone ? (
           <details className="editor-settings">
             <summary aria-label={t('Настройки', 'Settings')} title={t('Настройки', 'Settings')}>
