@@ -86,7 +86,10 @@ export class DrumAudio implements AudioDriver {
       gain = this.context.createGain();
     source.buffer = buffer;
     // Recorded layers supply most of the dynamic difference. Preserve a small velocity response inside each layer.
-    gain.gain.value = 0.32 * Math.pow(event.velocity / referenceVelocity[strength], 0.35);
+    // The medium kick sample measures 4 dB below the hard kick in RMS.
+    const kickTrim = event.instrument === 'kick' && strength === 'normal' ? 10 ** (4 / 20) : 1;
+    gain.gain.value =
+      0.64 * kickTrim * Math.pow(event.velocity / referenceVelocity[strength], 0.35);
     source.connect(gain).connect(this.context.destination);
     this.sources.add(source);
     source.onended = () => {

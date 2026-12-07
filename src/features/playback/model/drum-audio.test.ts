@@ -71,7 +71,7 @@ describe('audio adapter', () => {
     expect(source.buffer).toBe(
       responses.get(`${import.meta.env.BASE_URL}sounds/muldjord/snare-soft.wav`),
     );
-    expect(gain.gain.value).toBeCloseTo(0.32);
+    expect(gain.gain.value).toBeCloseTo(0.64);
     audio.silence();
     expect(source.stop).toHaveBeenCalledOnce();
     source.onended?.();
@@ -86,6 +86,12 @@ describe('audio adapter', () => {
       );
       source.onended?.();
     }
+    audio.hit({ id: 'kick:0', instrument: 'kick', tick: 0, velocity: 80 }, 1.02);
+    expect(gain.gain.value).toBeCloseTo(0.64 * 10 ** (4 / 20));
+    expect(source.buffer).toBe(
+      responses.get(`${import.meta.env.BASE_URL}sounds/muldjord/kick-medium.wav`),
+    );
+    source.onended?.();
     const suspended = vi.fn();
     audio.onSuspend = suspended;
     context.state = 'suspended';
