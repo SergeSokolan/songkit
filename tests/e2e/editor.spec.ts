@@ -292,9 +292,8 @@ test('adds a cymbal while the loop keeps playing', async ({ page }) => {
 });
 
 test('shows the GitHub source link and release version', async ({ page }) => {
-  if ((page.viewportSize()?.width ?? 0) <= 600)
-    await page.getByLabel('Настройки', { exact: true }).click();
   const link = page.getByRole('link', { name: 'Исходный код SongKit на GitHub' });
+  await expect(link).toBeVisible();
   await expect(link).toHaveAttribute('href', 'https://github.com/SergeSokolan/songkit');
   await expect(link).toHaveAttribute('target', '_blank');
   await expect(link).toHaveAttribute('rel', 'noopener noreferrer');
