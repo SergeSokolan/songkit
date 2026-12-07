@@ -181,3 +181,38 @@
 .piano-take audio {
   max-width: 100%;
 }
+
+@media (max-width: 600px) {
+  .piano-record-controls,
+  .piano-take {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+  }
+  .piano-record-controls label,
+  .piano-take label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .piano-record-controls input:not([type='number']),
+  .piano-take select {
+    flex: 1 1 9rem;
+    min-width: 0;
+  }
+  .piano-recorder input,
+  .piano-recorder select {
+    font-size: max(1rem, 16px);
+    min-height: 44px;
+  }
+  .piano-take audio {
+    width: 100%;
+  }
+  .piano-take a {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+  }
+}

@@ -41,3 +41,20 @@ test('first screen exposes the editor and retains access to library and files', 
   await page.getByRole('button', { name: 'Проект', exact: true }).tap();
   await expect.poll(async () => (await download).suggestedFilename()).toMatch(/\.json$/);
 });
+
+test('phone beat shortcuts reveal the requested beat without editing the pattern', async ({
+  page,
+}) => {
+  await page.goto('./?view=editor');
+  const grid = page.locator('.grid-scroll');
+  await expect(grid.locator('.hit-dot').first()).toBeVisible();
+  const hits = await page.locator('.track-row .hit-dot').count();
+  await page.getByRole('button', { name: 'Перейти к доле 4' }).tap();
+  await expect.poll(() => grid.evaluate((el) => el.scrollLeft)).toBeGreaterThan(0);
+  await expect(grid.locator('.beat-number').last()).toBeInViewport({ ratio: 1 });
+  await page.getByRole('button', { name: 'Перейти к доле 1' }).tap();
+  await expect.poll(() => grid.evaluate((el) => el.scrollLeft)).toBeLessThan(2);
+  expect(await page.locator('.track-row .hit-dot').count()).toBe(hits);
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await expect(page.getByRole('group', { name: 'Переход к доле' })).toHaveCount(0);
+});

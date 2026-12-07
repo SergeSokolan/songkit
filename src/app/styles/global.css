@@ -2047,3 +2047,24 @@ h1[data-route-focus='history']:focus-visible {
   outline: 2px solid var(--focus);
   outline-offset: 3px;
 }
+
+.phone-beat-jumps {
+  display: none;
+}
+@media (max-width: 600px) {
+  .phone-beat-jumps {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 4px;
+    padding: 6px 8px;
+  }
+  .phone-beat-jumps span {
+    margin-inline-end: 4px;
+    color: var(--muted);
+  }
+  .phone-beat-jumps button {
+    min-width: 44px;
+    min-height: 44px;
+  }
+}
