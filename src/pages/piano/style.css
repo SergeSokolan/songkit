@@ -155,3 +155,29 @@
   background-color: var(--action);
   color: var(--on-action);
 }
+.piano-record-controls,
+.piano-take {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 16px;
+}
+.piano-recorder input,
+.piano-recorder select {
+  max-width: 100%;
+  min-height: 40px;
+}
+.piano-recorder input[type='number'] {
+  width: 5em;
+}
+.piano-recorder label {
+  max-width: 100%;
+}
+.piano-record-controls button[aria-pressed='true'] {
+  background: var(--action);
+  color: var(--on-action);
+}
+.piano-take audio {
+  max-width: 100%;
+}

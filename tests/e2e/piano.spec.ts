@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test';
 test('запись мелодии с клавиатуры и экранных клавиш', async ({ page }) => {
   await page.goto('?view=welcome');
   await page.getByRole('link', { name: 'Пианино' }).click();
-  await page.getByRole('button', { name: '● Запись' }).click();
+  await page.getByRole('button', { name: 'Начать подбор' }).click();
   await page.keyboard.press('Comma');
   await page.keyboard.press('Slash');
   await page.getByRole('button', { name: 'G4 · соль первой октавы (W)', exact: true }).click();
@@ -11,7 +11,7 @@ test('запись мелодии с клавиатуры и экранных к
     page.getByText('до первой октавы · ми первой октавы · соль первой октавы', { exact: true }),
   ).toBeVisible();
   await expect(page.getByText(/C мажор \/ A минор/)).toBeVisible();
-  await page.getByRole('button', { name: '■ Стоп' }).click();
+  await page.getByRole('button', { name: 'Остановить подбор' }).click();
   await page.getByRole('button', { name: 'Октавой выше' }).click();
   await expect(page.getByText('C4 – C7', { exact: true })).toBeVisible();
   await page.keyboard.press('l');
@@ -25,7 +25,7 @@ test.describe('сенсорное пианино', () => {
   test.use({ hasTouch: true, viewport: { width: 320, height: 640 } });
   test('все клавиши доступны пальцем без горизонтальной прокрутки', async ({ page }) => {
     await page.goto('?view=piano');
-    await page.getByRole('button', { name: '● Запись' }).tap();
+    await page.getByRole('button', { name: 'Начать подбор' }).tap();
     const keys = page.locator('.piano-keys button');
     await expect(keys).toHaveCount(37);
     for (const key of await keys.all()) {
@@ -51,7 +51,7 @@ test.describe('сенсорное пианино', () => {
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(
       true,
     );
-    await page.getByRole('button', { name: '■ Стоп' }).tap();
+    await page.getByRole('button', { name: 'Остановить подбор' }).tap();
     await page.getByRole('button', { name: 'Октавой выше' }).tap();
     await expect(page.getByText('C4 – C7', { exact: true })).toBeVisible();
   });
@@ -59,7 +59,7 @@ test.describe('сенсорное пианино', () => {
 
 test('прямые клавиши всех трёх октав', async ({ page }) => {
   await page.goto('?view=piano');
-  await page.getByRole('button', { name: '● Запись' }).click();
+  await page.getByRole('button', { name: 'Начать подбор' }).click();
   await page.keyboard.press('m');
   await page.keyboard.press('Comma');
   await page.keyboard.press('r');
