@@ -53,7 +53,7 @@ test('mobile editor acceptance: tap, cancel a gesture, and restore the draft off
     await cell().tap();
     await expect(cell()).toHaveAccessibleName(/Обычный/);
     await expect(page.getByText('Черновик на устройстве', { exact: true })).toBeVisible();
-    await expect(page.getByText('Доступно офлайн', { exact: true })).toBeVisible();
+    await expect(page.getByText('Доступно офлайн', { exact: true })).toBeAttached();
     await page.reload();
     await context.setOffline(true);
     await page.reload();

@@ -61,7 +61,7 @@ test('PWA applies desktop and mobile updates and preserves the draft', async ({
     const url = 'http://127.0.0.1:' + address.port + '/songkit/?view=editor';
     await page.goto(url);
     await expect(page.locator('.app-version')).toHaveText('v0.0.1');
-    await expect(page.getByText('Доступно офлайн', { exact: true })).toBeVisible();
+    await expect(page.getByText('Доступно офлайн', { exact: true })).toBeAttached();
     await page.reload();
     const other = await context.newPage();
     await other.goto(url);

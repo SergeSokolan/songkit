@@ -337,28 +337,6 @@ export function DrumGrid({
           </div>
         </div>
       </div>
-      <div
-        className="phone-beat-jumps"
-        role="group"
-        aria-label={language === 'ru' ? 'Переход к доле' : 'Jump to beat'}
-      >
-        <span>{t.beats}</span>
-        {[1, 2, 3, 4].map((beat) => (
-          <button
-            key={beat}
-            type="button"
-            className="secondary-button"
-            aria-label={language === 'ru' ? `Перейти к доле ${beat}` : `Jump to beat ${beat}`}
-            onClick={() => {
-              const viewport = scroll.current;
-              const marker = viewport?.querySelectorAll('.beat-number')[beat - 1];
-              marker?.scrollIntoView({ block: 'center', inline: 'start' });
-            }}
-          >
-            {beat}
-          </button>
-        ))}
-      </div>
       {selection && (
         <dialog
           ref={dialog}

@@ -2048,23 +2048,69 @@ h1[data-route-focus='history']:focus-visible {
   outline-offset: 3px;
 }
 
-.phone-beat-jumps {
-  display: none;
-}
 @media (max-width: 600px) {
-  .phone-beat-jumps {
+  .editor-settings {
+    margin-inline-start: auto;
+  }
+  .editor-settings[open] {
+    flex-basis: 100%;
+  }
+  .topbar:has(.editor-settings[open]) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .topbar:has(.editor-settings[open]) > .brand {
+    grid-area: 1 / 1;
+    align-self: start;
+    z-index: 1;
+    width: fit-content;
+  }
+  .editor-settings[open] {
+    grid-area: 1 / 1 / 2 / -1;
+    width: 100%;
+  }
+  .editor-settings summary {
+    display: grid;
+    place-items: center;
+    margin-inline-start: auto;
+    width: 44px;
+    height: 44px;
+    border: 1px solid var(--control-border);
+    border-radius: 8px;
+    cursor: pointer;
+    list-style: none;
+  }
+  .editor-settings summary::-webkit-details-marker {
+    display: none;
+  }
+  .editor-settings-body {
+    display: grid;
+    gap: 12px;
+    padding: 12px 0;
+  }
+  .editor-settings-body .header-meta {
+    margin: 0;
+    justify-content: flex-start;
+  }
+  .editor-instruments {
     display: flex;
-    align-items: center;
     flex-wrap: wrap;
-    gap: 4px;
-    padding: 6px 8px;
+    gap: 6px;
   }
-  .phone-beat-jumps span {
-    margin-inline-end: 4px;
-    color: var(--muted);
+  .instrument-heading:has(.editor-instruments) {
+    padding-block: 6px;
   }
-  .phone-beat-jumps button {
-    min-width: 44px;
-    min-height: 44px;
+  .editor-instruments a {
+    justify-content: center;
+  }
+  .app-shell .grid-footer,
+  .app-shell .kit-count,
+  .app-shell .help-row,
+  .app-shell .privacy-note,
+  .app-shell .site-footer > span {
+    display: none;
+  }
+  .app-shell .site-footer {
+    justify-content: flex-start;
   }
 }

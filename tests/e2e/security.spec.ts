@@ -52,7 +52,7 @@ test('production CSP rejects injected scripts and connections to a second origin
     expect(outsideRequests).toBe(0);
     await expect(page.locator('html')).not.toHaveAttribute('data-inline-script-ran', 'yes');
     await expect(page.locator('html')).not.toHaveAttribute('data-external-script-ran', 'yes');
-    await expect(page.getByText('Доступно офлайн', { exact: true })).toBeVisible();
+    await expect(page.getByText('Доступно офлайн', { exact: true })).toBeAttached();
     const cell = page.getByRole('button', { name: 'Бочка, такт 1, шаг 2, пусто', exact: true });
     await cell.click();
     await expect(

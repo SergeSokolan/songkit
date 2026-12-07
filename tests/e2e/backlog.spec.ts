@@ -48,7 +48,7 @@ test('triplet input cycles, moves, undoes and restores mixed ticks offline', asy
     )
     .toEqual([120, 320]);
   await expect(page.getByText('Черновик на устройстве', { exact: true })).toBeVisible();
-  await expect(page.getByText('Доступно офлайн', { exact: true })).toBeVisible();
+  await expect(page.getByText('Доступно офлайн', { exact: true })).toBeAttached();
   await page.reload();
   await context.setOffline(true);
   await page.reload();
@@ -94,7 +94,7 @@ test('catalog preview and groove apply leave unrelated bars intact, offline', as
   await expect(page.locator('.track-label strong').filter({ hasText: 'Том 1' })).toHaveCount(0);
   await page.getByRole('button', { name: 'Повторить', exact: true }).click();
   await expect(page.getByText('Черновик на устройстве', { exact: true })).toBeVisible();
-  await expect(page.getByText('Доступно офлайн', { exact: true })).toBeVisible();
+  await expect(page.getByText('Доступно офлайн', { exact: true })).toBeAttached();
   await page.reload();
   await context.setOffline(true);
   await page.reload();

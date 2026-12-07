@@ -52,11 +52,11 @@ test('a recovery link upgrades a legacy offline editor without reloading the oth
     upgraded = true;
     const recovery = await context.newPage();
     await recovery.goto(editor + '&update=1');
-    await expect(recovery.locator('.app-version')).toBeVisible({ timeout: 20000 });
+    await expect(recovery.locator('.app-version')).toBeAttached({ timeout: 20000 });
     await expect(page.getByText('v0.13.0')).toBeVisible();
     await page.reload();
     await expect(page.locator('.app-version')).toHaveText(
-      await recovery.locator('.app-version').innerText(),
+      (await recovery.locator('.app-version').textContent())!,
     );
   } finally {
     server.closeAllConnections();

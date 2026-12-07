@@ -42,19 +42,40 @@ test('first screen exposes the editor and retains access to library and files', 
   await expect.poll(async () => (await download).suggestedFilename()).toMatch(/\.json$/);
 });
 
-test('phone beat shortcuts reveal the requested beat without editing the pattern', async ({
+test('phone keeps instruments together, settings in the menu and the ruler scrollable', async ({
   page,
 }) => {
   await page.goto('./?view=editor');
+  const guitar = page.getByRole('link', { name: 'Гитара', exact: true });
+  const piano = page.getByRole('link', { name: 'Пианино', exact: true });
+  await expect(guitar).toBeInViewport({ ratio: 1 });
+  await expect(piano).toBeInViewport({ ratio: 1 });
+  const guitarBox = await guitar.boundingBox();
+  const pianoBox = await piano.boundingBox();
+  expect(Math.abs(guitarBox!.y - pianoBox!.y)).toBeLessThan(8);
+  const menu = page.getByLabel('Настройки', { exact: true });
+  const theme = page.getByLabel('Тема', { exact: true });
+  await expect(theme).toBeHidden();
+  await menu.tap();
+  await expect(theme).toBeVisible();
+  await expect(page.getByLabel('Язык', { exact: true })).toBeVisible();
+  await menu.tap();
+  await expect(theme).toBeHidden();
+  await expect(page.getByRole('button', { name: /Перейти к доле/ })).toHaveCount(0);
+  await page.getByRole('button', { name: '1/32', exact: true }).tap();
   const grid = page.locator('.grid-scroll');
-  await expect(grid.locator('.hit-dot').first()).toBeVisible();
-  const hits = await page.locator('.track-row .hit-dot').count();
-  await page.getByRole('button', { name: 'Перейти к доле 4' }).tap();
+  const cells = grid.locator('.track-row .hit-dot');
+  await expect(cells.first()).toBeVisible();
+  const hits = await cells.count();
+  const fourth = grid.locator('.beat-number').last();
+  await expect(fourth).not.toBeInViewport();
+  await grid.evaluate((el) => el.scrollTo(el.scrollWidth, 0));
+  const lastCell = grid.locator('.track-row').first().locator('.step').last();
+  await lastCell.scrollIntoViewIfNeeded();
+  await expect(lastCell).toBeInViewport({ ratio: 1 });
   await expect.poll(() => grid.evaluate((el) => el.scrollLeft)).toBeGreaterThan(0);
-  await expect(grid.locator('.beat-number').last()).toBeInViewport({ ratio: 1 });
-  await page.getByRole('button', { name: 'Перейти к доле 1' }).tap();
-  await expect.poll(() => grid.evaluate((el) => el.scrollLeft)).toBeLessThan(2);
-  expect(await page.locator('.track-row .hit-dot').count()).toBe(hits);
+  expect(await cells.count()).toBe(hits);
   await page.setViewportSize({ width: 1280, height: 900 });
-  await expect(page.getByRole('group', { name: 'Переход к доле' })).toHaveCount(0);
+  await expect(menu).toBeHidden();
+  await expect(theme).toBeVisible();
 });

@@ -96,7 +96,7 @@ test('plays and edits without resetting playback, or explains missing audio API'
   await expect(page.getByRole('button', { name: 'Играть', exact: true })).toBeVisible();
 });
 test('offline reload and playback remain local', async ({ page, context }) => {
-  await expect(page.getByRole('status').filter({ hasText: 'Доступно офлайн' })).toBeVisible({
+  await expect(page.getByText('Доступно офлайн', { exact: true })).toBeAttached({
     timeout: 30000,
   });
   await page.evaluate(async () => {
@@ -227,7 +227,7 @@ test('adds the full kit in height order, undoes additions, restores and plays of
   await expect(
     page.getByRole('status').filter({ hasText: 'Черновик на устройстве' }),
   ).toBeVisible();
-  await expect(page.getByRole('status').filter({ hasText: 'Доступно офлайн' })).toBeVisible();
+  await expect(page.getByText('Доступно офлайн', { exact: true })).toBeAttached();
   await page.reload();
   await expect(page.locator('.track-label strong')).toHaveText(expected);
   await context.setOffline(true);
@@ -292,6 +292,8 @@ test('adds a cymbal while the loop keeps playing', async ({ page }) => {
 });
 
 test('shows the GitHub source link and release version', async ({ page }) => {
+  if ((page.viewportSize()?.width ?? 0) <= 600)
+    await page.getByLabel('Настройки', { exact: true }).click();
   const link = page.getByRole('link', { name: 'Исходный код SongKit на GitHub' });
   await expect(link).toHaveAttribute('href', 'https://github.com/SergeSokolan/songkit');
   await expect(link).toHaveAttribute('target', '_blank');
@@ -402,7 +404,7 @@ test('mobile tempo buttons and wheel confirm, cancel and restore offline', async
   await page.getByRole('button', { name: 'Готово', exact: true }).click();
   await expect(page.getByLabel('Темп BPM', { exact: true })).toHaveValue('240');
   await expect(page.getByRole('button', { name: 'Увеличить темп' })).toBeDisabled();
-  await expect(page.getByText('Доступно офлайн', { exact: true })).toBeVisible();
+  await expect(page.getByText('Доступно офлайн', { exact: true })).toBeAttached();
   await expect(page.getByText('Черновик на устройстве', { exact: true })).toBeVisible();
   await page.reload();
   await expect(page.getByLabel('Темп BPM', { exact: true })).toHaveValue('240');
@@ -450,7 +452,7 @@ test('four-bar fill preview cancels, adds toms atomically and survives offline r
   await page.getByRole('button', { name: 'Повторить', exact: true }).click();
   await expect(page.getByRole('button', { name: /Том 3, такт 4, шаг 15/ })).toBeEnabled();
   await expect(page.getByText('Черновик на устройстве', { exact: true })).toBeVisible();
-  await expect(page.getByText('Доступно офлайн', { exact: true })).toBeVisible();
+  await expect(page.getByText('Доступно офлайн', { exact: true })).toBeAttached();
   await context.setOffline(true);
   await page.reload();
   await expect(page.getByRole('button', { name: /Том 3, такт 4, шаг 15/ })).toBeVisible();

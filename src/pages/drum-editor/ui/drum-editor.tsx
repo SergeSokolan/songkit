@@ -95,6 +95,17 @@ export function DrumEditor({
   updateAvailable,
   onUpdate,
 }: Props) {
+  const [phone, setPhone] = useState(
+    () => window.matchMedia?.('(max-width: 600px)').matches ?? false,
+  );
+  useEffect(() => {
+    const query = window.matchMedia?.('(max-width: 600px)');
+    if (!query) return;
+    const sync = () => setPhone(query.matches);
+    sync();
+    query.addEventListener('change', sync);
+    return () => query.removeEventListener('change', sync);
+  }, []);
   const language = useLanguage();
   const editorRoot = useRef<HTMLDivElement>(null);
   const english = language === 'en';
@@ -341,6 +352,26 @@ export function DrumEditor({
       );
     }
   };
+  const headerMeta = (
+    <div className="header-meta">
+      <span className={`connection-status ${offlineReady ? 'ready' : ''}`} role="status">
+        <span />
+        {offlineReady
+          ? t('Доступно офлайн', 'Available offline')
+          : t('Подготовка офлайн…', 'Preparing offline access…')}
+      </span>
+      <a
+        className="github-link"
+        href="https://github.com/SergeSokolan/songkit"
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label={t('Исходный код SongKit на GitHub', 'SongKit source code on GitHub')}
+      >
+        <Icon name="github" size={18} />
+        <span className="app-version">v{import.meta.env.VITE_APP_VERSION ?? 'dev'}</span>
+      </a>
+    </div>
+  );
   return (
     <div className="app-shell" ref={editorRoot}>
       <header className="topbar">
@@ -352,25 +383,32 @@ export function DrumEditor({
           </span>
           songkit<span className="brand-dot">.</span>
         </a>
-        <div className="header-meta">
-          <span className={`connection-status ${offlineReady ? 'ready' : ''}`} role="status">
-            <span />
-            {offlineReady
-              ? t('Доступно офлайн', 'Available offline')
-              : t('Подготовка офлайн…', 'Preparing offline access…')}
-          </span>
-          <a
-            className="github-link"
-            href="https://github.com/SergeSokolan/songkit"
-            target="_blank"
-            rel="noopener noreferrer"
-            aria-label={t('Исходный код SongKit на GitHub', 'SongKit source code on GitHub')}
-          >
-            <Icon name="github" size={18} />
-            <span className="app-version">v{import.meta.env.VITE_APP_VERSION ?? 'dev'}</span>
-          </a>
-        </div>
-        {preferences}
+        {phone ? (
+          <details className="editor-settings">
+            <summary aria-label={t('Настройки', 'Settings')} title={t('Настройки', 'Settings')}>
+              <svg
+                width="24"
+                height="24"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                aria-hidden="true"
+              >
+                <path d="M3 6h18M3 12h18M3 18h18" />
+              </svg>
+            </summary>
+            <div className="editor-settings-body">
+              {preferences}
+              {headerMeta}
+            </div>
+          </details>
+        ) : (
+          <>
+            {headerMeta}
+            {preferences}
+          </>
+        )}
       </header>
       {updateAvailable && (
         <section className="inline-notice" aria-label={t('Обновление SongKit', 'SongKit update')}>
@@ -418,7 +456,17 @@ export function DrumEditor({
         <div className="page-heading editor-heading">
           <div className="instrument-heading">
             <h1>{t('Барабанный редактор', 'Drum editor')}</h1>
-            {guitarLink}
+            {phone ? (
+              <nav
+                className="editor-instruments"
+                aria-label={t('Музыкальные инструменты', 'Musical instruments')}
+              >
+                {guitarLink}
+                {pianoLink}
+              </nav>
+            ) : (
+              guitarLink
+            )}
           </div>
           <nav className="editor-shortcuts" aria-label={t('Действия редактора', 'Editor actions')}>
             <button className="secondary-button" onClick={newPattern}>
@@ -809,7 +857,7 @@ export function DrumEditor({
           {t('Звуки MuldjordKit', 'MuldjordKit sounds')}
         </a>
 
-        {pianoLink}
+        {!phone && pianoLink}
         <a className="text-button" href={guideHref} onClick={onGuide}>
           {t('Инструкция по установке', 'Installation guide')}
         </a>
