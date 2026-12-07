@@ -392,7 +392,7 @@ export function DrumEditor({
         {phone && githubLink}
         {phone ? (
           <details className="editor-settings">
-            <summary aria-label={t('Настройки', 'Settings')} title={t('Настройки', 'Settings')}>
+            <summary aria-label={t('Меню', 'Menu')} title={t('Меню', 'Menu')}>
               <svg
                 width="24"
                 height="24"
@@ -406,6 +406,13 @@ export function DrumEditor({
               </svg>
             </summary>
             <div className="editor-settings-body">
+              <nav
+                className="editor-instruments"
+                aria-label={t('Музыкальные инструменты', 'Musical instruments')}
+              >
+                {guitarLink}
+                {pianoLink}
+              </nav>
               {preferences}
               {headerMeta}
             </div>
@@ -463,17 +470,7 @@ export function DrumEditor({
         <div className="page-heading editor-heading">
           <div className="instrument-heading">
             <h1>{t('Барабанный редактор', 'Drum editor')}</h1>
-            {phone ? (
-              <nav
-                className="editor-instruments"
-                aria-label={t('Музыкальные инструменты', 'Musical instruments')}
-              >
-                {guitarLink}
-                {pianoLink}
-              </nav>
-            ) : (
-              guitarLink
-            )}
+            {!phone && guitarLink}
           </div>
           <nav className="editor-shortcuts" aria-label={t('Действия редактора', 'Editor actions')}>
             <button className="secondary-button" onClick={newPattern}>
